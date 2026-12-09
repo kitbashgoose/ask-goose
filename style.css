@@ -50,16 +50,7 @@ strong { color: var(--yellow); font-weight: 600; }
 .btn.ghost:hover { color: #fff; }
 
 section { padding: 28px 22px; }
-.how ol { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 8px; }
-.how li { counter-increment: s; position: relative; padding: 10px 14px 10px 54px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
-.how li::before {
-  content: counter(s);
-  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--yellow); color: #292929;
-  font: 600 .9rem/28px "Inter", sans-serif; text-align: center;
-}
-.honest p { margin: 0; color: var(--muted); }
+.how p, .honest p { margin: 0; color: var(--muted); }
 
 .ask { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; margin: 12px auto 40px; max-width: 680px; }
 .note { color: var(--muted); margin-top: -4px; }
