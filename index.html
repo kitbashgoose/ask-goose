@@ -44,20 +44,9 @@
   </section>
 </main>
 
-<section class="wrap share" aria-labelledby="share-title">
-  <h2 id="share-title">Share Ask Goose</h2>
-  <div class="share-row">
-    <button type="button" class="share-native" id="share-native" hidden>Share…</button>
-      <a href="https://wa.me/?text=Ask%20Goose%3A%20real%20answers%20from%20a%20borderline%20idiot.%20No%20AI.%20https%3A%2F%2Fask-goose.online" target="_blank" rel="noopener">WhatsApp</a>
-      <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fask-goose.online" target="_blank" rel="noopener">Facebook</a>
-      <a href="https://x.com/intent/tweet?text=Ask%20Goose%3A%20real%20answers%20from%20a%20borderline%20idiot.%20No%20AI.&amp;url=https%3A%2F%2Fask-goose.online" target="_blank" rel="noopener">X</a>
-      <a href="https://bsky.app/intent/compose?text=Ask%20Goose%3A%20real%20answers%20from%20a%20borderline%20idiot.%20No%20AI.%20https%3A%2F%2Fask-goose.online" target="_blank" rel="noopener">Bluesky</a>
-      <a href="https://www.threads.net/intent/post?text=Ask%20Goose%3A%20real%20answers%20from%20a%20borderline%20idiot.%20No%20AI.%20https%3A%2F%2Fask-goose.online" target="_blank" rel="noopener">Threads</a>
-      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fask-goose.online" target="_blank" rel="noopener">LinkedIn</a>
-      <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fask-goose.online&amp;title=Ask%20Goose%3A%20real%20answers%20from%20a%20borderline%20idiot.%20No%20AI." target="_blank" rel="noopener">Reddit</a>
-      <a href="mailto:?subject=Ask%20Goose&amp;body=Ask%20Goose%3A%20real%20answers%20from%20a%20borderline%20idiot.%20No%20AI.%20https%3A%2F%2Fask-goose.online">Email</a>
-    <button type="button" id="share-copy">Copy link</button>
-  </div>
+<section class="wrap share">
+  <button type="button" class="btn" id="share-btn">Share Ask Goose</button>
+  <p class="share-msg" id="share-msg" aria-live="polite"></p>
 </section>
 
 <footer class="wrap foot">
@@ -85,16 +74,18 @@
     document.getElementById("donate-close").addEventListener("click", function () { d.close(); });
     d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
     var url = "https://ask-goose.online", title = "Ask Goose", text = "Ask Goose: real answers from a borderline idiot. No AI.";
-    var nb = document.getElementById("share-native");
-    if (navigator.share) {
-      nb.hidden = false;
-      nb.addEventListener("click", function () { navigator.share({ title: title, text: text, url: url }).catch(function () {}); });
-    }
-    var cb = document.getElementById("share-copy");
-    cb.addEventListener("click", function () {
-      var done = function () { cb.textContent = "Link copied"; setTimeout(function () { cb.textContent = "Copy link"; }, 2000); };
-      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt("Copy this link:", url); });
-      else prompt("Copy this link:", url);
+    var sb = document.getElementById("share-btn"), sm = document.getElementById("share-msg");
+    sb.addEventListener("click", function () {
+      if (navigator.share) {
+        navigator.share({ title: title, text: text, url: url }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(function () {
+          sm.textContent = "Link copied. Paste it wherever you like.";
+          setTimeout(function () { sm.textContent = ""; }, 3000);
+        }, function () { prompt("Copy this link:", url); });
+      } else {
+        prompt("Copy this link:", url);
+      }
     });
   })();
 </script>
