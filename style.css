@@ -80,10 +80,48 @@ textarea { resize: vertical; min-height: 140px; }
 
 .foot { text-align: center; color: var(--muted); font-size: .9rem; padding-bottom: max(40px, env(safe-area-inset-bottom)); text-wrap: balance; }
 
+.hero { position: relative; }
+.donate-btn {
+  position: absolute; top: 16px; right: 16px;
+  font: 600 .9rem/1 "Inter", system-ui, sans-serif;
+  color: var(--yellow); background: transparent;
+  border: 1.5px solid var(--yellow); border-radius: 999px;
+  padding: 10px 16px; cursor: pointer;
+}
+.donate-btn:hover { background: var(--yellow); color: #292929; }
+.donate-btn:focus-visible, .donate-close:focus-visible, .charities a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.donate {
+  width: min(560px, calc(100% - 24px)); max-height: calc(100% - 32px);
+  padding: 28px 24px 20px; border: 1px solid var(--line); border-radius: 20px;
+  background: var(--bg); color: var(--ink);
+}
+.donate::backdrop { background: rgba(0, 0, 0, .7); }
+.donate h2 { padding-right: 36px; }
+.donate-close {
+  position: absolute; top: 12px; right: 12px; width: 40px; height: 40px;
+  font-size: 1.8rem; line-height: 1; color: var(--muted); background: transparent;
+  border: 0; border-radius: 50%; cursor: pointer;
+}
+.donate-close:hover { color: var(--ink); background: var(--surface); }
+.donate-lead { margin: 0 0 6px; font-weight: 600; color: var(--yellow); }
+.donate-note { margin: 0 0 18px; font-size: .92rem; color: var(--muted); }
+.charities { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.charities a {
+  display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); color: var(--ink); text-decoration: none;
+}
+.charities a:hover { border-color: var(--yellow); }
+.charities strong { display: block; margin-bottom: 2px; }
+.charities strong::after { content: " \2197"; font-weight: 400; }
+.charities span { display: block; font-size: .92rem; color: var(--muted); line-height: 1.5; }
+
 @media (max-width: 600px) {
+  .donate-btn { top: 12px; right: 12px; font-size: .85rem; padding: 9px 14px; }
+  .donate { padding: 24px 16px 16px; }
   body { font-size: 16px; }
   .wrap { padding-left: 20px; padding-right: 20px; }
-  .hero { padding: 40px 0 36px; }
+  .hero { padding: 64px 0 36px; }
   .goose { height: 120px; margin-bottom: 12px; }
   .tag { font-size: 1.1rem; margin-bottom: 22px; }
   h2 { font-size: 1.75rem; }

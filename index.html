@@ -17,6 +17,7 @@
 </head>
 <body>
 <header class="hero">
+  <button type="button" class="donate-btn" id="donate-open" aria-haspopup="dialog">Donate to a charity</button>
   <div class="wrap">
     <img class="goose" src="/goose.png" width="195" height="300" alt="Goose Media goose logo">
     <h1>Ask Goose</h1>
@@ -47,6 +48,28 @@
   <p>All questions are answered by goose, might be wrong, might be right? who knows? who cares?</p>
 </footer>
 
+<dialog class="donate" id="donate" aria-labelledby="donate-title">
+  <button type="button" class="donate-close" id="donate-close" aria-label="Close">&times;</button>
+  <h2 id="donate-title">Donate to a charity</h2>
+  <p class="donate-lead">If you donate, I might answer quicker. It's a win-win!</p>
+  <p class="donate-note">None of this money comes to me. Every link goes straight to the charity's own donation page.</p>
+  <ul class="charities">
+    <li><a href="https://www.map.org.uk/how-to-help/donate/" target="_blank" rel="noopener"><strong>Medical Aid for Palestinians</strong><span>Emergency medical care, nutrition and mental health support for Palestinians in Gaza, the West Bank and Lebanon.</span></a></li>
+    <li><a href="https://fflag.org.uk/donate/" target="_blank" rel="noopener"><strong>FFLAG</strong><span>Support for families and friends of LGBT+ people.</span></a></li>
+    <li><a href="https://www.younglivesvscancer.org.uk/donate/" target="_blank" rel="noopener"><strong>Young Lives vs Cancer</strong><span>Helps children and young people with cancer, and their families, with social workers, free places to stay near hospital and money worries.</span></a></li>
+    <li><a href="https://www.justgiving.com/charity/stopclimatechaos-scot" target="_blank" rel="noopener"><strong>Stop Climate Chaos Scotland</strong><span>A coalition of over 60 organisations campaigning for action on climate change in Scotland.</span></a></li>
+    <li><a href="https://www.scottishspca.org/end-the-fight/?pv=winter26_b" target="_blank" rel="noopener"><strong>Scottish SPCA</strong><span>Scotland's animal welfare charity. This appeal helps rescue animals hurt by dog fighting.</span></a></li>
+  </ul>
+</dialog>
+
+<script>
+  (function () {
+    var d = document.getElementById("donate");
+    document.getElementById("donate-open").addEventListener("click", function () { d.showModal(); });
+    document.getElementById("donate-close").addEventListener("click", function () { d.close(); });
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+  })();
+</script>
 <script type="module" src="/app.js"></script>
 </body>
 </html>
