@@ -47,6 +47,12 @@ h1, h2 { font-family: "Poiret One", Georgia, serif; font-weight: 400; margin: 0;
 .row-who { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-date { font-size: .8rem; color: var(--faint); white-space: nowrap; }
 .row-q { margin-top: 2px; color: var(--muted); font-size: .92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row-photo { display: block; font-size: .75rem; color: var(--yellow); font-weight: 600; margin-top: 4px; }
+.photos { display: grid; gap: 12px; margin: -8px 0 22px; }
+.photo { margin: 0; }
+.photo img { display: block; max-width: 100%; max-height: 420px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); }
+.photo figcaption { margin-top: 6px; font-size: .9rem; }
+.photo figcaption a { color: var(--yellow); font-weight: 600; }
 .row-draft { font-size: .75rem; color: var(--orange); font-weight: 600; margin-top: 4px; }
 
 .pane { overflow-y: auto; padding: 28px 32px 40px; }
@@ -206,13 +212,14 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
   function loadTargets() {
     if (state.targets) return Promise.resolve(state.targets);
     return call("GET", "/form-schema-service/v4/forms/" + FORM_ID).then(function (d) {
-      var t = { name: null, city: null, question: null };
+      var t = { name: null, city: null, question: null, photo: null };
       ((d.form && d.form.formFields) || []).forEach(function (f) {
         if (f.fieldType !== "INPUT") return;
         var tg = f.inputOptions && f.inputOptions.target;
         if (f.identifier === "CONTACTS_FIRST_NAME") t.name = tg;
         else if (f.identifier === "TEXT_AREA") t.question = tg;
         else if (f.identifier === "TEXT_INPUT" && !t.city) t.city = tg;
+        else if (f.identifier === "FILE_UPLOAD" && !t.photo) t.photo = tg;
       });
       state.targets = t; return t;
     });
@@ -254,7 +261,8 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
       answers.forEach(function (a) { if (a.submissionId) answered[a.submissionId] = true; });
       state.inbox = subs.filter(function (s) { return !answered[s.id]; }).map(function (s) {
         var v = s.submissions || {};
-        return { id: s.id, name: v[t.name] || "", city: v[t.city] || "", question: v[t.question] || "", date: s.createdDate };
+        var ph = t.photo && Array.isArray(v[t.photo]) ? v[t.photo].filter(function (p) { return p && p.url; }) : [];
+        return { id: s.id, name: v[t.name] || "", city: v[t.city] || "", question: v[t.question] || "", date: s.createdDate, photos: ph };
       });
       state.sent = answers;
       state.loading = false;
@@ -292,6 +300,7 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
         return '<button class="row" data-id="' + esc(id) + '"' + (state.selected === id ? ' aria-current="true"' : "") + ">" +
           '<span class="row-top"><span class="row-who">' + esc(who(it.name, it.city)) + '</span><span class="row-date">' + esc(fmtDate(it.date || it._createdDate)) + "</span></span>" +
           '<span class="row-q">' + esc(it.question) + "</span>" +
+          (it.photos && it.photos.length ? '<span class="row-photo">&#128247; Photo attached</span>' : "") +
           (draft ? '<span class="row-draft">Draft saved</span>' : "") + "</button>";
       }).join("");
     }
@@ -318,6 +327,7 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
         '<p class="meta"><strong>' + esc(it.name || "Someone") + "</strong>" + (it.city ? " from " + esc(it.city) : "") + "</p>" +
         '<p class="meta">' + esc(it.date ? new Date(it.date).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + "</p>" +
         '<div class="question">' + esc(it.question) + "</div>" +
+        photosHtml(it.photos) +
         '<label class="lbl" for="answer">Your answer</label>' +
         '<textarea class="answer" id="answer" placeholder="Give it a bash…"></textarea>' +
         '<details class="edit-q"><summary>Tidy up the question before it goes on the site</summary><textarea id="edit-q"></textarea></details>' +
@@ -327,13 +337,8 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
       var a = $("answer"); a.value = getDraft(it.id);
       $("edit-q").value = it.question;
       a.addEventListener("input", function () {
-        setDraft(it.id, a.value.trim() ? a.value : "");
-        var row = document.querySelector('.row[data-id="' + it.id + '"]');
-        if (row) {
-          var tag = row.querySelector(".row-draft");
-          if (getDraft(it.id) && !tag) row.insertAdjacentHTML("beforeend", '<span class="row-draft">Draft saved</span>');
-          if (!getDraft(it.id) && tag) tag.remove();
-        }
+        var had = !!getDraft(it.id); setDraft(it.id, a.value.trim() ? a.value : "");
+        if (had !== !!getDraft(it.id)) { var row = document.querySelector('.row[data-id="' + it.id + '"]'); if (row) renderListOnly(); }
       });
       $("send").addEventListener("click", function () { send(it); });
       $("delete").addEventListener("click", function () { removeQuestion(it); });
@@ -348,6 +353,16 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
       $("unpublish").addEventListener("click", function () { unpublish(it); });
     }
     $("back").addEventListener("click", function () { state.selected = null; render(); });
+  }
+  function renderListOnly() { var sel = state.selected; render(); state.selected = sel; }
+
+  function photosHtml(list) {
+    if (!list || !list.length) return "";
+    return '<div class="photos">' + list.map(function (p) {
+      var name = p.displayName || "photo";
+      return '<figure class="photo"><a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + esc(p.url) + '/v1/fit/w_900,h_900/' + encodeURIComponent(name) + '" alt="Photo they attached" loading="lazy"></a>' +
+        '<figcaption><a href="' + esc(p.url) + '" target="_blank" rel="noopener">Open full size</a> <span class="hint">' + esc(name) + "</span></figcaption></figure>";
+    }).join("") + "</div>";
   }
 
   function send(it) {

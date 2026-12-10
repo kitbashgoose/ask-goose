@@ -23,6 +23,13 @@ function control(f, v) {
     }).join("") + "</select>";
   }
   if (f.control === "checkbox") return "<input type=\"checkbox\"" + common + (v === true ? " checked" : "") + ">";
+  if (f.control === "file") {
+    var accept = (f.validation && f.validation.accept) || "image/*";
+    var many = f.validation && f.validation.fileLimit > 1;
+    return "<span class=\"file-pick\"><input type=\"file\" id=\"" + esc(f.target) + "\" name=\"" + esc(f.target) + "\" accept=\"" + esc(accept) + "\"" + (many ? " multiple" : "") +
+      " aria-describedby=\"err-" + esc(f.target) + "\"><span class=\"file-btn\" aria-hidden=\"true\">" + esc(f.buttonText || "Attach a photo") + "</span>" +
+      "<span class=\"file-name\" id=\"fn-" + esc(f.target) + "\">No photo chosen</span></span>";
+  }
   return "<input type=\"" + inputType(f.control) + "\"" + common + " value=\"" + esc(v || "") + "\">";
 }
 
@@ -40,9 +47,19 @@ function build(s) {
   html += "<button type=\"submit\" class=\"btn\">" + esc(s.form.submitText || "Send to Goose") + "</button></form>";
   root.innerHTML = html;
   var formEl = document.getElementById("ask-form");
+  function pickFiles(el) {
+    var list = Array.from(el.files || []);
+    store.setValue(el.name, list);
+    var fn = document.getElementById("fn-" + el.name);
+    if (fn) fn.textContent = list.length ? list.map(function (x) { return x.name; }).join(", ") : "No photo chosen";
+  }
   formEl.addEventListener("input", function (e) {
     if (!e.target.name) return;
+    if (e.target.type === "file") { pickFiles(e.target); return; }
     store.setValue(e.target.name, e.target.type === "checkbox" ? e.target.checked : e.target.value);
+  });
+  formEl.addEventListener("change", function (e) {
+    if (e.target.name && e.target.type === "file") pickFiles(e.target);
   });
   formEl.addEventListener("focusout", function (e) { if (e.target.name) store.validate(e.target.name); });
   formEl.addEventListener("submit", function (e) { store.submit(e); });
