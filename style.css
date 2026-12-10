@@ -134,6 +134,11 @@ main.answers { padding-top: 28px; padding-bottom: 12px; }
 .qa-label { margin: 0 0 4px; color: var(--yellow); font-weight: 600; font-size: .9rem; }
 .qa-a p { margin: 0 0 .6em; }
 .qa-q p:last-child, .qa-a p:last-child { margin-bottom: 0; }
+.qa-pics { display: grid; gap: 12px; margin-top: 14px; }
+.qa-pics.two { grid-template-columns: 1fr 1fr; }
+.qa-pic { margin: 0; }
+.qa-pic img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: var(--field); }
+.qa-pic figcaption { margin-top: 6px; font-size: .85rem; color: var(--muted); text-align: center; }
 .empty { color: var(--muted); text-align: center; }
 .more-wrap { text-align: center; margin: 8px 0 0; }
 .more-wrap [hidden] { display: none; }

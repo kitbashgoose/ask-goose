@@ -53,6 +53,15 @@ h1, h2 { font-family: "Poiret One", Georgia, serif; font-weight: 400; margin: 0;
 .photo img { display: block; max-width: 100%; max-height: 420px; border-radius: 12px; border: 1px solid var(--line); background: var(--field); }
 .photo figcaption { margin-top: 6px; font-size: .9rem; }
 .photo figcaption a { color: var(--yellow); font-weight: 600; }
+.edit-pick { margin: 18px 0 0; }
+.file-pick { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.file-pick input[type=file] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-btn { display: inline-block; font-weight: 600; font-size: .92rem; color: var(--yellow); border: 1.5px solid var(--yellow); border-radius: 999px; padding: 10px 18px; }
+.file-pick:hover .file-btn { background: var(--yellow); color: #292929; }
+.file-pick input[type=file]:focus-visible + .file-btn { outline: 3px solid var(--orange); outline-offset: 2px; }
+.file-name { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.edit-preview { display: block; margin-top: 12px; max-width: 100%; max-height: 260px; border-radius: 12px; border: 1px solid var(--line); }
+.sent-photos { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .row-draft { font-size: .75rem; color: var(--orange); font-weight: 600; margin-top: 4px; }
 
 .pane { overflow-y: auto; padding: 28px 32px 40px; }
@@ -62,7 +71,7 @@ h1, h2 { font-family: "Poiret One", Georgia, serif; font-weight: 400; margin: 0;
 .meta { color: var(--muted); font-size: .92rem; margin: 0 0 4px; }
 .meta strong { color: var(--ink); }
 .question { margin: 12px 0 22px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--yellow); border-radius: 4px 14px 14px 4px; font-size: 1.08rem; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
-label.lbl { display: block; font-weight: 600; margin: 0 0 6px; color: var(--yellow); font-size: .92rem; }
+.lbl { display: block; font-weight: 600; margin: 0 0 6px; color: var(--yellow); font-size: .92rem; }
 textarea, input[type=text], input[type=password] { width: 100%; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 textarea { resize: vertical; }
 textarea.answer { min-height: 220px; }
@@ -131,7 +140,7 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
     <ol>
       <li>Open the <a href="https://manage.wix.com/account/api-keys" target="_blank" rel="noopener">API Keys Manager</a> in your Wix account and click <strong>Generate API Key</strong>.</li>
       <li>Name it <strong>Goose Desk</strong>.</li>
-      <li>Under permissions, tick only <strong>Wix Forms</strong> and <strong>Wix Data</strong> (it may be called CMS). Leave everything else unticked.</li>
+      <li>Under permissions, tick only <strong>Wix Forms</strong>, <strong>Wix Data</strong> (it may be called CMS) and <strong>Wix Media</strong>. Leave everything else unticked.</li>
       <li>Generate it, copy the key and paste it below.</li>
     </ol>
     <label class="lbl" for="key">API key</label>
@@ -203,7 +212,7 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
     });
   }
   function explain(e) {
-    if (e && (e.status === 401 || e.status === 403)) return "Wix refused the key. Check it has Wix Forms and Wix Data permissions for the Ask Goose site.";
+    if (e && (e.status === 401 || e.status === 403)) return "Wix refused the key. Check it has Wix Forms, Wix Data and Wix Media permissions for the Ask Goose site.";
     if (e && e.status === 404) return "That item no longer exists. Refresh to update the list.";
     if (e && /fetch|network/i.test(e.message)) return "Couldn't reach Wix. Check your internet connection.";
     return "Something went wrong" + (e && e.message ? ": " + e.message : ".");
@@ -330,8 +339,12 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
         photosHtml(it.photos) +
         '<label class="lbl" for="answer">Your answer</label>' +
         '<textarea class="answer" id="answer" placeholder="Give it a bash…"></textarea>' +
+        '<div class="edit-pick"><span class="lbl">Your edit (optional)</span>' +
+        '<label class="file-pick"><input type="file" id="edit-file" accept="image/*"><span class="file-btn">Attach your edit</span><span class="file-name" id="edit-name">No photo attached</span></label>' +
+        '<img id="edit-preview" class="edit-preview" alt="Your edit" hidden></div>' +
         '<details class="edit-q"><summary>Tidy up the question before it goes on the site</summary><textarea id="edit-q"></textarea></details>' +
-        '<div class="opts"><label><input type="checkbox" id="show-name" checked> Show their first name and city</label></div>' +
+        '<div class="opts"><label><input type="checkbox" id="show-name" checked> Show their first name and city</label>' +
+        (it.photos && it.photos.length ? '<label><input type="checkbox" id="show-orig"> Also show their original photo</label>' : "") + "</div>" +
         '<div class="actions"><button class="btn" id="send">Send</button><span class="spacer"></span><button class="btn danger" id="delete">Delete question</button></div>' +
         '<p class="hint" style="margin-top:14px">Send posts it on the <a class="preview-link" href="' + ANSWERS_PAGE + '" target="_blank" rel="noopener">Answers page</a> straight away. Your answer is saved as a draft while you type.</p>';
       var a = $("answer"); a.value = getDraft(it.id);
@@ -341,6 +354,13 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
         if (had !== !!getDraft(it.id)) { var row = document.querySelector('.row[data-id="' + it.id + '"]'); if (row) renderListOnly(); }
       });
       $("send").addEventListener("click", function () { send(it); });
+      $("edit-file").addEventListener("change", function () {
+        var f = this.files && this.files[0], pv = $("edit-preview");
+        $("edit-name").textContent = f ? f.name : "No photo attached";
+        if (pv.src) URL.revokeObjectURL(pv.src);
+        if (f) { pv.src = URL.createObjectURL(f); pv.hidden = false; if ($("show-orig")) $("show-orig").checked = true; }
+        else { pv.removeAttribute("src"); pv.hidden = true; }
+      });
       $("delete").addEventListener("click", function () { removeQuestion(it); });
       if (window.matchMedia("(min-width: 761px)").matches) a.focus();
     } else {
@@ -348,6 +368,9 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
         '<p class="meta"><strong>' + esc(it.name || "Someone") + "</strong>" + (it.city ? " from " + esc(it.city) : "") + " asked</p>" +
         '<div class="question">' + esc(it.question) + "</div>" +
         '<label class="lbl">You said</label><div class="answer-view">' + esc(it.answer) + "</div>" +
+        (it.originalPhoto || it.photo ? '<div class="photos sent-photos" style="margin-top:16px">' +
+          (it.originalPhoto ? '<figure class="photo"><img src="' + esc(fit(it.originalPhoto)) + '" alt="Their photo" loading="lazy"><figcaption class="hint">Their photo</figcaption></figure>' : "") +
+          (it.photo ? '<figure class="photo"><img src="' + esc(fit(it.photo)) + '" alt="Your edit" loading="lazy"><figcaption class="hint">Your edit</figcaption></figure>' : "") + "</div>" : "") +
         '<div class="actions"><a class="btn ghost" href="' + ANSWERS_PAGE + '" target="_blank" rel="noopener" style="text-decoration:none">View on site</a><span class="spacer"></span><button class="btn danger" id="unpublish">Take it down</button></div>' +
         (it.submissionId ? '<p class="hint" style="margin-top:14px">Taking it down removes it from the site and puts the question back in your inbox.</p>' : "");
       $("unpublish").addEventListener("click", function () { unpublish(it); });
@@ -356,11 +379,15 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
   }
   function renderListOnly() { var sel = state.selected; render(); state.selected = sel; }
 
+  function fit(url) {
+    var m = String(url || "").match(/^https:\/\/static\.wixstatic\.com\/media\/([^\/?#]+)/);
+    return m ? "https://static.wixstatic.com/media/" + m[1] + "/v1/fit/w_900,h_900,q_90/" + m[1] : url;
+  }
   function photosHtml(list) {
     if (!list || !list.length) return "";
     return '<div class="photos">' + list.map(function (p) {
       var name = p.displayName || "photo";
-      return '<figure class="photo"><a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + esc(p.url) + '/v1/fit/w_900,h_900/' + encodeURIComponent(name) + '" alt="Photo they attached" loading="lazy"></a>' +
+      return '<figure class="photo"><a href="' + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + esc(fit(p.url)) + '" alt="Photo they attached" loading="lazy"></a>' +
         '<figcaption><a href="' + esc(p.url) + '" target="_blank" rel="noopener">Open full size</a> <span class="hint">' + esc(name) + "</span></figcaption></figure>";
     }).join("") + "</div>";
   }
@@ -370,9 +397,17 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
     var question = $("edit-q").value.trim() || it.question;
     var showName = $("show-name").checked;
     if (!answer) { toast("Write an answer first", true); $("answer").focus(); return; }
-    var btn = $("send"); btn.disabled = true; btn.textContent = "Sending…";
+    var btn = $("send"); btn.disabled = true;
+    var editFile = $("edit-file").files && $("edit-file").files[0];
+    var showOrig = $("show-orig") && $("show-orig").checked && it.photos && it.photos[0];
     var data = { name: showName ? it.name : "Someone", city: showName ? it.city : "", question: question, answer: answer, submissionId: it.id };
-    call("POST", "/wix-data/v2/bulk/items/insert", { dataCollectionId: "Answers", dataItems: [{ data: data }], returnEntity: true }).then(function (d) {
+    if (showOrig) data.originalPhoto = it.photos[0].url;
+    btn.textContent = editFile ? "Uploading your edit…" : "Sending…";
+    (editFile ? uploadImage(editFile) : Promise.resolve(null)).then(function (url) {
+      if (url) data.photo = url;
+      btn.textContent = "Sending…";
+      return call("POST", "/wix-data/v2/bulk/items/insert", { dataCollectionId: "Answers", dataItems: [{ data: data }], returnEntity: true });
+    }).then(function (d) {
       var failed = d.bulkActionMetadata && d.bulkActionMetadata.totalFailures;
       if (failed) throw new Error("Wix didn't save it");
       setDraft(it.id, "");
@@ -384,8 +419,23 @@ details.edit-q textarea { margin-top: 8px; min-height: 90px; }
       toast("Sent! It's on the Answers page.");
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = "Send";
-      toast(explain(e), true);
+      toast(e && e.media && (e.status === 401 || e.status === 403) ? "Your key can't upload photos yet. Add the Wix Media permission to it in Wix." : explain(e), true);
     });
+  }
+
+  function uploadImage(file) {
+    var type = file.type || "image/jpeg";
+    return call("POST", "/site-media/v1/files/generate-upload-url", { mimeType: type, fileName: file.name }).then(function (d) {
+      if (!d.uploadUrl) throw new Error("Wix didn't give an upload link");
+      return fetch(d.uploadUrl + "?filename=" + encodeURIComponent(file.name), { method: "PUT", headers: { "Content-Type": type }, body: file });
+    }).then(function (r) {
+      if (!r.ok) throw new Error("The photo didn't upload (" + r.status + "). Check it's an image under 25MB.");
+      return r.json();
+    }).then(function (j) {
+      var url = j && j.file && j.file.url;
+      if (!url) throw new Error("The photo uploaded but Wix didn't return a link");
+      return url;
+    }).catch(function (e) { e.media = true; throw e; });
   }
 
   function removeQuestion(it) {
