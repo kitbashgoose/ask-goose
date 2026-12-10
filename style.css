@@ -53,6 +53,7 @@ strong { color: var(--yellow); font-weight: 600; }
 section.wrap { padding-top: 28px; padding-bottom: 28px; }
 h1, .tag { text-wrap: balance; }
 .how p, .honest p { margin: 0; color: var(--muted); }
+.how p + p, .honest p + p { margin-top: .8em; }
 
 .ask { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; margin: 12px auto 40px; max-width: 680px; }
 .note { color: var(--muted); margin-top: -4px; }
