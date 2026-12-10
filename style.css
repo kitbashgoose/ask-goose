@@ -120,6 +120,25 @@ textarea { resize: vertical; min-height: 140px; }
 .share { text-align: center; }
 .share-msg { margin: 10px 0 0; font-size: .92rem; color: var(--muted); min-height: 1.4em; }
 
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.hero-small { padding: 56px 0 36px; }
+.hero-small .goose { height: 100px; }
+.back-link { position: absolute; top: 16px; left: 16px; padding: 10px 4px; color: var(--muted); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.back-link:hover { color: var(--yellow); }
+.back-link:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+main.answers { padding-top: 28px; padding-bottom: 12px; }
+.qa { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; }
+.qa-who { margin: 0 0 6px; font-size: .9rem; color: var(--muted); }
+.qa-q p { margin: 0 0 .5em; font-weight: 600; font-size: 1.05rem; }
+.qa-a { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.qa-label { margin: 0 0 4px; color: var(--yellow); font-weight: 600; font-size: .9rem; }
+.qa-a p { margin: 0 0 .6em; }
+.qa-q p:last-child, .qa-a p:last-child { margin-bottom: 0; }
+.empty { color: var(--muted); text-align: center; }
+.more-wrap { text-align: center; margin: 8px 0 0; }
+.more-wrap [hidden] { display: none; }
+.ask-cta { text-align: center; padding: 36px 0 12px; }
+
 @media (max-width: 600px) {
   .donate-btn { top: 12px; right: 12px; font-size: .85rem; padding: 9px 14px; }
   .donate { padding: 24px 16px 16px; }
@@ -133,4 +152,8 @@ textarea { resize: vertical; min-height: 140px; }
   .ask { margin: 8px 12px 32px; padding: 24px 18px; border-radius: 18px; }
   .ask .btn { width: 100%; min-height: 52px; }
   textarea { min-height: 160px; }
+  .hero-small { padding: 56px 0 28px; }
+  .hero-small .goose { height: 90px; }
+  .back-link { top: 12px; left: 12px; }
+  .qa { padding: 16px; }
 }
